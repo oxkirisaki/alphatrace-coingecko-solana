@@ -5147,15 +5147,17 @@ ${JSON.stringify(fallbackList, null, 2)}`;
   };
 
   // Start 24/7 Cloud Background Daemon Loop (Runs on server even when browser is closed!)
-  setTimeout(() => {
-    scanOneFreshVerifiedOnChainSignal().catch(() => {});
-  }, 1500);
-  setInterval(() => {
-    const recentCAs = serverDaemonState.liveVerifiedNotifications
-      .slice(0, 10)
-      .map((n) => n.contractAddress);
-    scanOneFreshVerifiedOnChainSignal(recentCAs).catch(() => {});
-  }, 25000);
+  if (!process.env.VERCEL) {
+    setTimeout(() => {
+      scanOneFreshVerifiedOnChainSignal().catch(() => {});
+    }, 1500);
+    setInterval(() => {
+      const recentCAs = serverDaemonState.liveVerifiedNotifications
+        .slice(0, 10)
+        .map((n) => n.contractAddress);
+      scanOneFreshVerifiedOnChainSignal(recentCAs).catch(() => {});
+    }, 25000);
+  }
 
   // Endpoint: Fetch a 100% real, just-mined on-chain transaction signal (Zero Fake Data)
   app.post('/api/onchain/live-verified-signal', async (req, res) => {

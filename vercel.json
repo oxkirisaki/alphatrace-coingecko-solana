@@ -1,13 +1,13 @@
 {
   "installCommand": "npm install --legacy-peer-deps",
-  "buildCommand": "npm run build && ./node_modules/.bin/esbuild server.ts --bundle --platform=node --format=esm --outfile=api/_server.mjs --packages=external",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/[...all]" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "functions": {
-    "api/[...all].mjs": {
+    "api/index.mjs": {
       "maxDuration": 30,
       "includeFiles": "AI_TRADING_RULES.md"
     }
