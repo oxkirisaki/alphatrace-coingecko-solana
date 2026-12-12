@@ -9,7 +9,7 @@
   "functions": {
     "api/index.mjs": {
       "maxDuration": 30,
-      "includeFiles": "AI_TRADING_RULES.md"
+      "includeFiles": "{api/_server.mjs,AI_TRADING_RULES.md}"
     }
   }
 }
