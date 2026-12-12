@@ -1,0 +1,6 @@
+{
+  "name": "AlphaTrace 100x — Smart Money & Meme Coin Terminal",
+  "description": "Terminal analitik on-chain untuk melacak Early Buyers 100x Meme Coin, Auto Bot & Insider Detector, Confluence Radar (3+ Smart Wallet), sistem Scoring 9/10, dan Exit Strategy Calculator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

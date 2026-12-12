@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public trading profile and configuration for an authenticated AlphaTrace 100x user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the trader",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aiAutoTradeEnabled": {
+          "type": "boolean",
+          "description": "Whether the Gemini AI Auto-Trade mode is currently active"
+        },
+        "maxTradeSizeUsd": {
+          "type": "number",
+          "description": "Maximum USD allocation per AI auto-trade execution"
+        },
+        "minScoreThreshold": {
+          "type": "number",
+          "description": "Minimum 9/10 methodology score required for AI auto-entry"
+        },
+        "connectedWalletAddress": {
+          "type": "string",
+          "description": "Derived public wallet address from local non-custodial seed/private key",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "connectedWalletChain": {
+          "type": "string",
+          "description": "Primary blockchain network for the connected trading wallet",
+          "enum": ["solana", "ethereum", "base", "bsc"]
+        },
+        "virtualBalanceUsd": {
+          "type": "number",
+          "description": "Current trading balance in USD"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "aiAutoTradeEnabled",
+        "maxTradeSizeUsd",
+        "minScoreThreshold",
+        "connectedWalletAddress",
+        "connectedWalletChain",
+        "virtualBalanceUsd",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutoTradeOrder": {
+      "title": "AutoTradeOrder",
+      "description": "An automated or manual trade order executed for a user, tracked in the User Performance Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenSymbol": {
+          "type": "string",
+          "description": "Ticker symbol of the traded meme coin",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "tokenName": {
+          "type": "string",
+          "description": "Full name of the traded token",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "contractAddress": {
+          "type": "string",
+          "description": "Contract address (CA) of the traded token",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "chain": {
+          "type": "string",
+          "description": "Chain where the trade occurred",
+          "enum": ["solana", "ethereum", "base", "bsc"]
+        },
+        "executionMode": {
+          "type": "string",
+          "description": "Whether executed by AI Auto-Trade Engine or Manual Execution",
+          "enum": ["AI_AUTO", "MANUAL"]
+        },
+        "action": {
+          "type": "string",
+          "description": "Trade side",
+          "enum": ["BUY", "SELL"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the position",
+          "enum": ["OPEN", "CLOSED"]
+        },
+        "investedUsd": {
+          "type": "number",
+          "description": "USD amount invested in this order"
+        },
+        "currentOrExitUsd": {
+          "type": "number",
+          "description": "Current valuation or realized exit value in USD"
+        },
+        "pnlUsd": {
+          "type": "number",
+          "description": "Realized or unrealized PnL in USD"
+        },
+        "pnlPercent": {
+          "type": "number",
+          "description": "PnL percentage"
+        },
+        "entryScore": {
+          "type": "number",
+          "description": "Step 7 score at the time of entry (e.g., 9.4)"
+        },
+        "aiReasoning": {
+          "type": "string",
+          "description": "Gemini AI reasoning behind the trade signal",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "walletAddressUsed": {
+          "type": "string",
+          "description": "Public address of the wallet that signed the order",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of trade creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last trade update"
+        }
+      },
+      "required": [
+        "uid",
+        "tokenSymbol",
+        "tokenName",
+        "contractAddress",
+        "chain",
+        "executionMode",
+        "action",
+        "status",
+        "investedUsd",
+        "currentOrExitUsd",
+        "pnlUsd",
+        "pnlPercent",
+        "entryScore",
+        "aiReasoning",
+        "walletAddressUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackedTargetWallet": {
+      "title": "TrackedTargetWallet",
+      "description": "Deduplicated Smart Money target wallet stored in the user's Radar Database to prevent duplicate scanning and monitor new token buys.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "walletAddress": {
+          "type": "string",
+          "description": "Unique blockchain address of the target Smart Money wallet",
+          "minLength": 10,
+          "maxLength": 128
+        },
+        "shortAddress": {
+          "type": "string",
+          "description": "Shortened display address",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "sourceSeedSymbol": {
+          "type": "string",
+          "description": "Historical micro-cap runner where this wallet was discovered",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "winRatePercent": {
+          "type": "number",
+          "description": "Historical win rate percentage"
+        },
+        "heldTokensSummary": {
+          "type": "string",
+          "description": "Compact summary of held tokens and CAs",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "isMonitoringActive": {
+          "type": "boolean",
+          "description": "Whether real-time buy alert monitoring is active for this wallet"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added to Radar DB"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated"
+        }
+      },
+      "required": [
+        "uid",
+        "walletAddress",
+        "shortAddress",
+        "sourceSeedSymbol",
+        "winRatePercent",
+        "heldTokensSummary",
+        "isMonitoringActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores each user's trading configuration, AI Auto-Trade toggle state, connected public wallet address, and trading balance."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": {
+        "$ref": "#/entities/AutoTradeOrder"
+      },
+      "description": "Subcollection storing all AI Auto-Trade and manual trade executions belonging to a specific user."
+    },
+    "/users/{userId}/trackedWallets/{walletDocId}": {
+      "schema": {
+        "$ref": "#/entities/TrackedTargetWallet"
+      },
+      "description": "Deduplicated database of discovered Smart Money target wallets actively monitored on the Radar for new token purchases."
+    }
+  }
+}

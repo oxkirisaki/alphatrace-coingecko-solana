@@ -1,0 +1,286 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidChain(chain) {
+      return chain is string && chain.size() <= 16 && (
+        chain == 'solana' || chain == 'ethereum' || chain == 'base' || chain == 'bsc'
+      );
+    }
+
+    // Pillar 2: Validation Blueprint for UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'aiAutoTradeEnabled',
+        'maxTradeSizeUsd',
+        'minScoreThreshold',
+        'connectedWalletAddress',
+        'connectedWalletChain',
+        'virtualBalanceUsd',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'aiAutoTradeEnabled',
+        'maxTradeSizeUsd',
+        'minScoreThreshold',
+        'connectedWalletAddress',
+        'connectedWalletChain',
+        'virtualBalanceUsd',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.aiAutoTradeEnabled is bool &&
+      data.maxTradeSizeUsd is number && data.maxTradeSizeUsd >= 10 && data.maxTradeSizeUsd <= 1000000 &&
+      data.minScoreThreshold is number && data.minScoreThreshold >= 1 && data.minScoreThreshold <= 10 &&
+      data.connectedWalletAddress is string && data.connectedWalletAddress.size() <= 128 &&
+      isValidChain(data.connectedWalletChain) &&
+      data.virtualBalanceUsd is number && data.virtualBalanceUsd >= 0 && data.virtualBalanceUsd <= 100000000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for AutoTradeOrder
+    function isValidAutoTradeOrder(data) {
+      return data.keys().hasAll([
+        'uid',
+        'tokenSymbol',
+        'tokenName',
+        'contractAddress',
+        'chain',
+        'executionMode',
+        'action',
+        'status',
+        'investedUsd',
+        'currentOrExitUsd',
+        'pnlUsd',
+        'pnlPercent',
+        'entryScore',
+        'aiReasoning',
+        'walletAddressUsed',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'tokenSymbol',
+        'tokenName',
+        'contractAddress',
+        'chain',
+        'executionMode',
+        'action',
+        'status',
+        'investedUsd',
+        'currentOrExitUsd',
+        'pnlUsd',
+        'pnlPercent',
+        'entryScore',
+        'aiReasoning',
+        'walletAddressUsed',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.tokenSymbol is string && data.tokenSymbol.size() >= 1 && data.tokenSymbol.size() <= 24 &&
+      data.tokenName is string && data.tokenName.size() >= 1 && data.tokenName.size() <= 80 &&
+      data.contractAddress is string && data.contractAddress.size() >= 1 && data.contractAddress.size() <= 128 &&
+      isValidChain(data.chain) &&
+      data.executionMode is string && data.executionMode.size() <= 16 &&
+      (data.executionMode == 'AI_AUTO' || data.executionMode == 'MANUAL') &&
+      data.action is string && data.action.size() <= 8 &&
+      (data.action == 'BUY' || data.action == 'SELL') &&
+      data.status is string && data.status.size() <= 12 &&
+      (data.status == 'OPEN' || data.status == 'CLOSED') &&
+      data.investedUsd is number && data.investedUsd >= 1 && data.investedUsd <= 10000000 &&
+      data.currentOrExitUsd is number && data.currentOrExitUsd >= 0 && data.currentOrExitUsd <= 100000000 &&
+      data.pnlUsd is number && data.pnlUsd >= -10000000 && data.pnlUsd <= 100000000 &&
+      data.pnlPercent is number && data.pnlPercent >= -100 && data.pnlPercent <= 1000000 &&
+      data.entryScore is number && data.entryScore >= 0 && data.entryScore <= 10 &&
+      data.aiReasoning is string && data.aiReasoning.size() >= 1 && data.aiReasoning.size() <= 600 &&
+      data.walletAddressUsed is string && data.walletAddressUsed.size() >= 1 && data.walletAddressUsed.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for TrackedTargetWallet
+    function isValidTrackedTargetWallet(data) {
+      return data.keys().hasAll([
+        'uid',
+        'walletAddress',
+        'shortAddress',
+        'sourceSeedSymbol',
+        'winRatePercent',
+        'heldTokensSummary',
+        'isMonitoringActive',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'walletAddress',
+        'shortAddress',
+        'sourceSeedSymbol',
+        'winRatePercent',
+        'heldTokensSummary',
+        'isMonitoringActive',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.walletAddress is string && data.walletAddress.size() >= 10 && data.walletAddress.size() <= 128 &&
+      data.shortAddress is string && data.shortAddress.size() >= 4 && data.shortAddress.size() <= 32 &&
+      data.sourceSeedSymbol is string && data.sourceSeedSymbol.size() >= 1 && data.sourceSeedSymbol.size() <= 32 &&
+      data.winRatePercent is number && data.winRatePercent >= 0 && data.winRatePercent <= 100 &&
+      data.heldTokensSummary is string && data.heldTokensSummary.size() >= 1 && data.heldTokensSummary.size() <= 1000 &&
+      data.isMonitoringActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'aiAutoTradeEnabled',
+          'maxTradeSizeUsd',
+          'minScoreThreshold',
+          'connectedWalletAddress',
+          'connectedWalletChain',
+          'virtualBalanceUsd',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // Subcollection: /users/{userId}/trades/{tradeId}
+      match /trades/{tradeId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(tradeId) &&
+          existing().uid == request.auth.uid;
+
+        allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(tradeId) &&
+          isValidAutoTradeOrder(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(tradeId) &&
+          isValidAutoTradeOrder(incoming()) &&
+          existing().status != 'CLOSED' &&
+          incoming().uid == existing().uid &&
+          incoming().tokenSymbol == existing().tokenSymbol &&
+          incoming().contractAddress == existing().contractAddress &&
+          incoming().chain == existing().chain &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'action',
+            'status',
+            'investedUsd',
+            'currentOrExitUsd',
+            'pnlUsd',
+            'pnlPercent',
+            'aiReasoning',
+            'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(tradeId) &&
+          existing().uid == request.auth.uid;
+      }
+
+      // Subcollection: /users/{userId}/trackedWallets/{walletDocId}
+      match /trackedWallets/{walletDocId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(walletDocId) &&
+          existing().uid == request.auth.uid;
+
+        allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(walletDocId) &&
+          isValidTrackedTargetWallet(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(walletDocId) &&
+          isValidTrackedTargetWallet(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().walletAddress == existing().walletAddress &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'winRatePercent',
+            'heldTokensSummary',
+            'isMonitoringActive',
+            'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(walletDocId) &&
+          existing().uid == request.auth.uid;
+      }
+    }
+  }
+}

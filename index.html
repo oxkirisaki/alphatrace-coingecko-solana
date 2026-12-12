@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#059669" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="AlphaTrace" />
+    <title>AlphaTrace — Solana AI Agent &amp; Smart Money Terminal (Powered by CoinGecko API)</title>
+    <meta name="description" content="Solana AI Agent &amp; Smart-Money Terminal powered by CoinGecko Onchain API: autonomous long-tail token due-diligence, Why Did It Move? explainers, Confluence Radar, and risk-gated execution." />
+    <meta property="og:title" content="AlphaTrace — Solana AI Agent &amp; Smart Money Terminal (Powered by CoinGecko API)" />
+    <meta property="og:description" content="Solana AI Agent &amp; Smart-Money Terminal powered by CoinGecko Onchain API: autonomous long-tail token due-diligence, Why Did It Move? explainers, Confluence Radar, and risk-gated execution." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-600/15 selection:text-emerald-800 overflow-x-hidden">
+    <div id="root">
+      <div id="app-splash" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;width:100vw;background-color:#F7F8FA;color:#059669;font-family:system-ui,-apple-system,sans-serif;padding:24px;box-sizing:border-box;">
+        <div style="width:44px;height:44px;border:3px solid #E2E8F0;border-top-color:#059669;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <div style="margin-top:18px;font-size:16px;letter-spacing:0.5px;font-weight:700;color:#0F172A;">AlphaTrace</div>
+        <div style="margin-top:4px;font-size:12px;color:#64748B;">Solana AI Agent &amp; CoinGecko Terminal</div>
+        <div id="boot-status" style="margin-top:14px;font-size:11px;color:#94A3B8;">Initializing CoinGecko Onchain engine...</div>
+      </div>
+      <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      </style>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Fallback loader for Android WebView file:/// protocol if type=module is delayed or blocked
+      (function() {
+        var timer = setTimeout(function() {
+          var splash = document.getElementById('app-splash');
+          if (splash) {
+            var statusEl = document.getElementById('boot-status');
+            if (statusEl) statusEl.innerText = 'Menghubungkan on-chain engine...';
+            // Find scripts in head or body
+            var scripts = document.querySelectorAll('script[type="module"]');
+            scripts.forEach(function(s) {
+              if (s.src && !s.getAttribute('data-fallback-tried')) {
+                s.setAttribute('data-fallback-tried', 'true');
+                var fallbackScript = document.createElement('script');
+                fallbackScript.src = s.src;
+                fallbackScript.onerror = function() {
+                  if (statusEl) statusEl.innerText = 'Gagal memuat modul lokal. Silakan restart aplikasi.';
+                };
+                document.body.appendChild(fallbackScript);
+              }
+            });
+          }
+        }, 1200);
+      })();
+    </script>
+  </body>
+</html>

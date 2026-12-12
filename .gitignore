@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+ai_runtime_provider_config.json
+ai_experience_memory.json
+master_wallet_database.json
+firebase-applet-config.json
+scripts/
+*.apk

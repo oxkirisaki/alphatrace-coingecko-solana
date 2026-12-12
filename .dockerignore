@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+.env.*
+!.env.example
+scripts
+*.apk
+*.log
+ai_runtime_provider_config.json
+ai_experience_memory.json
+master_wallet_database.json
