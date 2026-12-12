@@ -3,7 +3,6 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
 import {
@@ -21,8 +20,9 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-async function startServer() {
+export async function createApp() {
   const app = express();
+  const DATA_WRITE_DIR = process.env.VERCEL ? '/tmp' : __dirname;
   const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '1mb' }));
@@ -113,8 +113,16 @@ async function startServer() {
   // ============================================================================
   // 1. AI_TRADING_RULES.MD CONSTITUTION LOADER & LIVE SYNC
   // ============================================================================
-  const RULES_MD_PATH = path.join(__dirname, 'AI_TRADING_RULES.md');
-  const EXPERIENCE_JSON_PATH = path.join(__dirname, 'ai_experience_memory.json');
+  const BUNDLED_RULES_MD_PATH = path.join(__dirname, 'AI_TRADING_RULES.md');
+  const RULES_MD_PATH = path.join(DATA_WRITE_DIR, 'AI_TRADING_RULES.md');
+  if (process.env.VERCEL && !fs.existsSync(RULES_MD_PATH) && fs.existsSync(BUNDLED_RULES_MD_PATH)) {
+    try {
+      fs.copyFileSync(BUNDLED_RULES_MD_PATH, RULES_MD_PATH);
+    } catch {
+      // ignore read-only copy error
+    }
+  }
+  const EXPERIENCE_JSON_PATH = path.join(DATA_WRITE_DIR, 'ai_experience_memory.json');
 
   const loadAiTradingRulesMd = (): string => {
     try {
@@ -276,7 +284,7 @@ async function startServer() {
   // ============================================================================
   // 3. REAL-TIME AI PROVIDER, CUSTOM BASE URL & MODEL AUTO-DETECTION ENGINE
   // ============================================================================
-  const PROVIDER_CONFIG_JSON_PATH = path.join(__dirname, 'ai_runtime_provider_config.json');
+  const PROVIDER_CONFIG_JSON_PATH = path.join(DATA_WRITE_DIR, 'ai_runtime_provider_config.json');
 
   interface DiscoveredModelItem {
     id: string;
@@ -2042,7 +2050,9 @@ async function startServer() {
   // ============================================================================
   // MASTER DATABASE KESELURUHAN SMART WALLET (AUTO-TIER WIN RATE & AUTO-PURGE >30 HARI)
   // ============================================================================
-  const MASTER_WALLET_DB_PATH = path.resolve(process.cwd(), 'master_wallet_database.json');
+  const MASTER_WALLET_DB_PATH = process.env.VERCEL
+    ? path.join('/tmp', 'master_wallet_database.json')
+    : path.resolve(process.cwd(), 'master_wallet_database.json');
 
   interface MasterTrackedWalletRecord {
     id: string;
@@ -5603,23 +5613,31 @@ ${JSON.stringify(fallbackList, null, 2)}`;
   app.get('/app-debug.apk', serveBinaryApk('AlphaTrace-v28-full.apk'));
   app.get('/AlphaTrace-100x-debug.apk', serveBinaryApk('AlphaTrace-v28-full.apk'));
 
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*all', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+  if (!process.env.VERCEL) {
+    if (process.env.NODE_ENV !== 'production') {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.join(__dirname, 'dist');
+      app.use(express.static(distPath));
+      app.get('*all', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AlphaTrace 100x Full-Stack Server running on http://localhost:${PORT}`);
-  });
+  return app;
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  const PORT = Number(process.env.PORT) || 3000;
+  createApp().then((app) => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`AlphaTrace 100x Full-Stack Server running on http://localhost:${PORT}`);
+    });
+  });
+}
